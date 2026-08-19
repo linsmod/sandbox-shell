@@ -2,7 +2,7 @@
 
 A RISC-V sandboxed shell built on [libriscv](https://github.com/libriscv/libriscv). The guest is a freestanding RISC-V program (no libc) that implements a minimal POSIX-like shell with pipes; the host is a C++ harness that serves filesystem + socket syscalls and runs the guest through libriscv's machine API.
 
-This project was originally developed inside a local libriscv checkout (untracked, never upstreamed), then extracted into a standalone repository with `libriscv` vendored as a **git submodule**.
+`libriscv` is vendored as a **git submodule**.
 
 ## Layout
 
