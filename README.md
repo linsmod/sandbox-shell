@@ -2,7 +2,7 @@
 
 A RISC-V sandboxed shell built on [libriscv](https://github.com/libriscv/libriscv). The guest is a freestanding RISC-V program (no libc) that implements a minimal POSIX-like shell with pipes; the host is a C++ harness that serves filesystem + socket syscalls and runs the guest through libriscv's machine API.
 
-Forked out of `libriscv/examples/sandbox_shell` into a standalone project, with `libriscv` vendored as a **git submodule**.
+This project was originally developed inside a local libriscv checkout (untracked, never upstreamed), then extracted into a standalone repository with `libriscv` vendored as a **git submodule**.
 
 ## Layout
 
@@ -36,11 +36,7 @@ This will:
 ./build/sandbox_shell guest/sandbox-shell.elf
 ```
 
-Smoke test (interactive-ish, pipes included):
-
-```bash
-./host/run_smoke.sh   # in the original example; adapted here as needed
-```
+`smoke_test.cpp` runs a predefined command list (including pipes) against the guest when started with the ELF as its argument.
 
 ## Updating the libriscv submodule
 
@@ -53,7 +49,9 @@ git -C libriscv fetch origin && git -C libriscv checkout origin/master
 
 The default libriscv build (`RISCV_FLAT_RW_ARENA=ON` + `RISCV_VIRTUAL_PAGING=ON`) has a view split: `read/write<T>` and guest loads go through the flat arena, while `memcpy`/`copy_to_guest`/`memset` go through the page table. After a CoW fork the first bulk write privatizes a page and never reaches the arena — see [libriscv PR #431](https://github.com/libriscv/libriscv/pull/431) / [issue #430](https://github.com/libriscv/libriscv/issues/430).
 
-Until #431 is merged upstream, if you fork machines (e.g. for per-request isolation) pin the submodule to the fix branch instead:
+Note: upstream's position (issue #430) is that CoW forking fundamentally cannot share a non-empty flat arena (guest execution writes straight through the arena), so forking is only sound with virtual paging / an empty arena. This project currently avoids `copy_to_guest` for that reason.
+
+If you do need CoW forks on a build with an arena, pin the submodule to the fix branch instead:
 
 ```bash
 git -C libriscv remote add fork https://github.com/linsmod/libriscv.git
