@@ -11,7 +11,8 @@ if [ ! -d libriscv/.git ]; then
 fi
 
 echo "[libriscv] configuring..."
-cmake -S libriscv/lib -B "$BUILD/libriscv" -DCMAKE_BUILD_TYPE=RelWithDebInfo -Wno-dev
+cmake -S libriscv/lib -B "$BUILD/libriscv" -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+    -DRISCV_BINARY_TRANSLATION=OFF -Wno-dev
 echo "[libriscv] building..."
 cmake --build "$BUILD/libriscv" -j"$(nproc)"
 
